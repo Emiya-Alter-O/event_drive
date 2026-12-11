@@ -12,23 +12,26 @@ void eda_fsm_init(eda_fsm_t *fsm, eda_state_func initial_state, void *context)
 
 void eda_fsm_dispatch(eda_fsm_t *fsm, eda_event_t *event)
 {
-    if(fsm->current_state != NULL)
-    {
-        fsm->current_state(fsm, event);
-    }
-    else
+    if(fsm->current_state == NULL)
     {
         return;
+    }
+
+    eda_state_func source_state = fsm->current_state;
+    eda_trans_result res = fsm->current_state(fsm, event);
+
+    if(res == TRANS_TRANSITION)
+    {
+        eda_event_t e_exit = {.signal = SIG_ENTRY_EXIT};
+        source_state(fsm, &e_exit);
+
+        eda_event_t e_entey = {.signal = SIG_ENTRY_STATE};
+        fsm->current_state(fsm, &e_entey);
     }
 }
 
 eda_trans_result eda_fsm_transition(eda_fsm_t *fsm, eda_state_func new_state)
 {
-    eda_event_t e_entey = {.signal = SIG_ENTRY_STATE};
-    eda_event_t e_exit = {.signal = SIG_EXIT_STATE};
-
-    fsm->current_state(fsm, &e_exit);
-
     fsm->current_state = new_state;
-    fsm->current_state(fsm, &e_entey);
+    return TRANS_TRANSITION;
 }

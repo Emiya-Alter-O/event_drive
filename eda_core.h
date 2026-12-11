@@ -9,6 +9,7 @@
 #include "eda_event.h"
 #include "eda_list.h"
 #include "eda_fsm.h"
+#include "eda_bus.h"
 
 
 #endif
