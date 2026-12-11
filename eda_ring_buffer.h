@@ -21,6 +21,11 @@ typedef struct eda_ring_buffer
 
 typedef eda_ring_buffer_t* ring_buffer_handle_t;
 
+int ring_buffer_init(ring_buffer_handle_t rb, uint8_t* pool, uint32_t size);
+uint32_t ring_buffer_write(ring_buffer_handle_t rb, const uint8_t *data, uint32_t len);
+uint32_t ring_buffer_read(ring_buffer_handle_t rb, uint8_t *data, uint32_t len);
+
+
 #ifdef __cplusplus
 }
 #endif

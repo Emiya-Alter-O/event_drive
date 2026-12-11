@@ -3,12 +3,13 @@
 #define EDA_EVENT_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define ENTER_CRITICAL()  //__disable_irq()
+#define ENTER_CRITICAL() //__disable_irq()
 #define EXIT_CRITICAL() //__enable_irq()
 
 typedef enum
@@ -30,6 +31,9 @@ typedef struct
     eda_signal_t signal; //信号类型
     void *param;         //信号参数
 }eda_event_t;
+
+bool event_post(eda_signal_t sig, void *param);
+bool event_get(eda_event_t* event);
 
 #ifdef __cplusplus
 }

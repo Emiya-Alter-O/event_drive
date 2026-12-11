@@ -10,7 +10,7 @@ int ring_buffer_init(ring_buffer_handle_t rb, uint8_t* pool, uint32_t size)
 {
     if((rb == NULL) || (pool == NULL) || !is_power_of_two(size))
     {
-        return -1
+        return -1;
     }
     rb->buffer = pool;
     rb->size   = size;
@@ -44,7 +44,7 @@ uint32_t ring_buffer_write(ring_buffer_handle_t rb, const uint8_t *data, uint32_
     return len;
 }
 
-uint32_t ring_buffer_read(ring_buffer_handle_t rb, const uint8_t *data, uint32_t len)
+uint32_t ring_buffer_read(ring_buffer_handle_t rb, uint8_t *data, uint32_t len)
 {
     uint32_t count = ring_buffer_count(rb);
 

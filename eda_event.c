@@ -1,8 +1,6 @@
 //utf-8
 #include "eda_event.h"
 
-#include <stdbool.h>
-
 // 定义最大缓存事件数量 (根据系统复杂度调整)
 #define EVENT_QUEUE_SIZE 32
 
@@ -31,7 +29,7 @@ bool event_post(eda_signal_t sig, void *param)
     return true;
 }
 
-bool evene_get(eda_event_t* event)
+bool event_get(eda_event_t* event)
 {
     ENTER_CRITICAL();
 

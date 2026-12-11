@@ -10,6 +10,11 @@
 #include "eda_list.h"
 #include "eda_fsm.h"
 #include "eda_bus.h"
+#include "eda_softtimer.h"
+
+void eda_idle(void);
+void eda_init(void);
+void eda_run(void);
 
 
 #endif
