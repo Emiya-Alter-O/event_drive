@@ -10,15 +10,16 @@ void softtimer_init(void)
 }
 
 //获取系统tick
-uint32_t softtimer_get_tick(void)
+__attribute__((weak)) uint32_t  softtimer_get_tick(void)
 {
-    return  HAL_GetTick();  //根据实际api进行修改
+    return 0; 
+    //return  HAL_GetTick();  //根据实际api进行修改
 }
 
 //设置定时器参数
-uint32_t softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, softtimer_callback_t cb, void* ctx)
+void softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, softtimer_callback_t cb, void* ctx)
 {
-    if(timer == NULL)
+    if(timer == NULL || time == 0u)
     {
         return;
     }
@@ -28,15 +29,7 @@ uint32_t softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, so
     timer->callback   = cb;
     timer->context    = ctx;
     timer->is_running = false;
-
-    if(cnt)
-    {
-        timer->is_periodic = false;
-    }
-    else
-    {
-        timer->is_periodic = true;
-    }
+    timer->is_periodic = (cnt == 0u);
 }
 
 //停止定时器
@@ -73,7 +66,7 @@ void softtimer_start(softtimer_handle_t timer)
         list_del(&timer->node);
     }
 
-    timer->timeout    = softtimer_get_tick + timer->time;
+    timer->timeout    = softtimer_get_tick() + timer->time;
     timer->is_running = true;
 
     list_add_tail(&active_timers, &timer->node);
@@ -81,46 +74,52 @@ void softtimer_start(softtimer_handle_t timer)
     EXIT_CRITICAL();
 }
 
+static inline bool timer_expired(uint32_t now, uint32_t deadline)
+{
+    return (int32_t)(now - deadline) >= 0;
+}
+
 void softtimer_update(void)
 {
     uint32_t current_tick = softtimer_get_tick();
-    list_node_handle_t pos next;
+    list_node_handle_t pos, next;
     softtimer_handle_t timer;
 
     for(pos = active_timers.head.next, next = pos->next;
         pos != &active_timers.head;
         pos = next, next = pos->next)
-
-        timer = container_of(pos, eda_softtimer_t, node);
-        
-        if(current_tick >= timer->timeout)
         {
-            if(timer->callback)
+            timer = container_of(pos, eda_softtimer_t, node);
+            
+            if(!timer_expired(current_tick, timer->timeout))
             {
-                ENTER_CRITICAL();
-                timer->callback(timer->context);
-                EXIT_CRITICAL();
+                continue;
             }
-        }
 
-        if(timer->is_periodic)
-        {
-            ENTER_CRITICAL();
-            timer->timeout += timer->time;
-            EXIT_CRITICAL();
-        }
-        else
-        {
-            if(timer->cnt)
+            if(timer->is_periodic)
             {
                 ENTER_CRITICAL();
-                timer->cnt--;
                 timer->timeout += timer->time;
                 EXIT_CRITICAL();
             }
-            else 
+            else
             {
-                softtimer_stop(timer);
+                if(timer->cnt)
+                {
+                    ENTER_CRITICAL();
+                    timer->cnt--;
+                    timer->timeout += timer->time;
+                    EXIT_CRITICAL();
+                }
+                else 
+                {
+                    softtimer_stop(timer);
+                }
+            }
+
+            if(timer->callback)
+            {
+                timer->callback(timer->context);
             }
         }
 }

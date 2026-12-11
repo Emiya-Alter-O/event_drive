@@ -31,8 +31,8 @@ typedef eda_list_node_t* list_node_handle_t;
     ((type *)((char *)(ptr) - offsetof(type, member)))
 
 //遍历链表封装
-#define list_for_each(pos, head) \
-    for (pos = (head)->head.next; pos != &(head)->head; pos = pos->next)
+#define list_for_each(pos, head_node) \
+    for (pos = (head_node)->next; pos != (head_node); pos = pos->next)
 
 //初始化链表，将头节点的前后指针指向自身，表示链表为空    
 static inline void list_init(list_handle_t list)
@@ -53,13 +53,13 @@ static inline void list_add(list_node_handle_t new_node, list_node_handle_t prev
 //在链表头部添加新节点，list是链表，new_node是要添加的节点
 static inline void list_add_head(list_handle_t list, list_node_handle_t new_node)
 {
-    list_add(new_node, list, list->head.next);
+    list_add(new_node, &list->head, list->head.next);
 }
 
 //在链表尾部添加新节点，list是链表，new_node是要添加的节点
 static inline void list_add_tail(list_handle_t list, list_node_handle_t new_node)
 {
-    list_add(new_node, list->head.prev, list);
+    list_add(new_node, list->head.prev, &list->head);
 }
 
 //从链表中删除节点，node是要删除的节点

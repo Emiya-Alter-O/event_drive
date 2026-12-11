@@ -29,6 +29,14 @@ typedef struct
 
 typedef eda_softtimer_t* softtimer_handle_t;
 
+uint32_t  softtimer_get_tick(void);
+void softtimer_init(void);
+void softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, softtimer_callback_t cb, void* ctx);
+void softtimer_stop(softtimer_handle_t timer);
+void softtimer_start(softtimer_handle_t timer);
+void softtimer_update(void);
+
+
 #ifdef __cplusplus
 }
 #endif

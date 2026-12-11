@@ -1,16 +1,23 @@
 //utf-8
 #include "eda_fsm.h"
+#include <stddef.h>
 
 void eda_fsm_init(eda_fsm_t *fsm, eda_state_func initial_state, void *context)
 {
+    if(initial_state == NULL)
+    {
+        return;
+    }
+
     fsm->current_state = initial_state;
+    fsm->context = context;
 
     eda_event_t e_entey = {.signal = SIG_ENTRY_STATE};
 
     fsm->current_state(fsm, &e_entey);
 }
 
-void eda_fsm_dispatch(eda_fsm_t *fsm, eda_event_t *event)
+void eda_fsm_dispatch(eda_fsm_t *fsm, eda_event_t const*event)
 {
     if(fsm->current_state == NULL)
     {
@@ -22,7 +29,7 @@ void eda_fsm_dispatch(eda_fsm_t *fsm, eda_event_t *event)
 
     if(res == TRANS_TRANSITION)
     {
-        eda_event_t e_exit = {.signal = SIG_ENTRY_EXIT};
+        eda_event_t e_exit = {.signal = SIG_EXIT_STATE};
         source_state(fsm, &e_exit);
 
         eda_event_t e_entey = {.signal = SIG_ENTRY_STATE};

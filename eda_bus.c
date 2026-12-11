@@ -9,7 +9,7 @@ void eda_bus_init(void)
     if(!is_init)
     {
         list_init(&subscriber_list);
-        is_init = ture;
+        is_init = true;
     }
 }
 
@@ -36,11 +36,11 @@ void eda_bus_dispatch(eda_event_t const*event)
     eda_subscriber_t* sub;
     list_node_handle_t pos;
 
-    list_for_each(pos, &subscriber_list)
+    list_for_each(pos, &subscriber_list.head)
     {
         sub = container_of(pos, eda_subscriber_t, node);
 
-        if(sub->sig == event->signal || sub->sig = 0XFFFF)
+        if(sub->sig == event->signal || sub->sig == 0XFFFF)
         {
             if(sub->callback)
             {

@@ -4,12 +4,13 @@
 //默认空闲函数
 __attribute__((weak)) void eda_idle(void)
 {
-    __WFI();
+    //__WFI();
 }
 
 void eda_init(void)
 {
     softtimer_init();
+    eda_bus_init();
 }
 
 void eda_run(void)
@@ -20,7 +21,7 @@ void eda_run(void)
     {
         softtimer_update();
 
-        if(evene_get(&event))
+        if(event_get(&event))
         {
             eda_bus_dispatch(&event);
         }
