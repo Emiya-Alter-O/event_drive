@@ -20,6 +20,7 @@ typedef struct
 
 void eda_bus_init(void);
 void eda_bus_subscribe(eda_subscriber_t *sub, uint16_t sig, eda_bus_callback callback);
+void eda_bus_unsubscribe(eda_subscriber_t *sub);
 void eda_bus_dispatch(eda_event_t const*event);
 
 #ifdef __cplusplus

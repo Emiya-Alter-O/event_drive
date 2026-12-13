@@ -12,6 +12,7 @@ extern "C" {
 #endif
 
 typedef void (*softtimer_callback_t)(void *context);
+typedef uint32_t (*softtimer_tick_fn)(void);
 
 typedef struct 
 {
@@ -20,6 +21,7 @@ typedef struct
     uint32_t timeout;              // 超时时间 
     uint32_t time;                 // 周期时间
     uint32_t cnt;                  // 运行次数
+    uint32_t cnt_init; 
     bool is_running;               // 是否在运行中
     bool is_periodic;              // 是否周期运行
 
@@ -29,12 +31,13 @@ typedef struct
 
 typedef eda_softtimer_t* softtimer_handle_t;
 
-uint32_t  softtimer_get_tick(void);
-void softtimer_init(void);
+void softtimer_init(softtimer_tick_fn get_tick);
 void softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, softtimer_callback_t cb, void* ctx);
 void softtimer_stop(softtimer_handle_t timer);
 void softtimer_start(softtimer_handle_t timer);
+void softtimer_restart(softtimer_handle_t timer);
 void softtimer_update(void);
+uint32_t softtimer_get_tick(void);
 
 
 #ifdef __cplusplus
