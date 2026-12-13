@@ -15,10 +15,10 @@ extern "C" {
 typedef enum
 {
     SIG_IDLE = 0, //空闲信号
-    SIG_TICK,           // 系统滴答心跳    
-    SIG_KEY_PRESS,      // 按键按下    
-    SIG_UART_DATA,      // 串口收到数据    
-    SIG_TIMEOUT,        // 定时器超时
+    SIG_TICK,           // 系统滴答心跳    
+    SIG_KEY_PRESS,      // 按键按下    
+    SIG_UART_DATA,      // 串口收到数据    
+    SIG_TIMEOUT,        // 定时器超时
 
     SIG_USER_START = 100, //用户自定义信号起始值
 
@@ -34,6 +34,8 @@ typedef struct
 
 bool event_post(eda_signal_t sig, void *param);
 bool event_get(eda_event_t* event);
+bool event_pending(void);
+uint32_t event_dropped(void);
 
 #ifdef __cplusplus
 }

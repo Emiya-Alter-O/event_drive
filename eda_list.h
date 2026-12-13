@@ -27,12 +27,21 @@ typedef struct eda_list
 typedef eda_list_t* list_handle_t;
 typedef eda_list_node_t* list_node_handle_t;
 
+#ifndef container_of
 #define container_of(ptr, type, member) \
     ((type *)((char *)(ptr) - offsetof(type, member)))
+#endif
 
-//遍历链表封装
+//普通遍历
 #define list_for_each(pos, head_node) \
     for (pos = (head_node)->next; pos != (head_node); pos = pos->next)
+
+//安全遍历
+#define list_for_each_safe(pos, n, head_node)     \
+    for (pos = (head_node)->next, n = pos->next;  \
+         pos != (head_node);                      \
+         pos = n, n = pos->next)
+
 
 //初始化链表，将头节点的前后指针指向自身，表示链表为空    
 static inline void list_init(list_handle_t list)
@@ -65,10 +74,13 @@ static inline void list_add_tail(list_handle_t list, list_node_handle_t new_node
 //从链表中删除节点，node是要删除的节点
 static inline void list_del(list_node_handle_t node)
 {
-    node->prev->next = node->next;
-    node->next->prev = node->prev;
-    node->next = NULL;
-    node->prev = NULL;
+    if (node->next != NULL && node->prev != NULL)
+    {
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        node->next = NULL;
+        node->prev = NULL;   
+    }
 }
 
 //判断链表是否为空，如果链表为空，返回true，否则返回false

@@ -1,19 +1,33 @@
 //utf-8
 #include "eda_softtimer.h"
 
+#define EDA_TIMER_MAX_BURST 8u    //最大允许的定时器回调连续执行次数，防止长时间阻塞系统
+
+static uint32_t default_get_tick(void);
+
 static eda_list_t active_timers;    //定时器链表
+static softtimer_tick_fn s_get_tick = default_get_tick;
 
 //初始化定时器链表
-void softtimer_init(void)
+void softtimer_init(softtimer_tick_fn get_tick)
 {
     list_init(&active_timers);
+    if (get_tick != NULL)
+    {
+        s_get_tick = get_tick;
+    } 
 }
 
 //获取系统tick
-__attribute__((weak)) uint32_t  softtimer_get_tick(void)
+static uint32_t default_get_tick(void)
 {
     return 0; 
     //return  HAL_GetTick();  //根据实际api进行修改
+}
+
+uint32_t softtimer_get_tick(void)
+{
+    return (s_get_tick != NULL) ? s_get_tick() : 0u;
 }
 
 //设置定时器参数
@@ -26,6 +40,7 @@ void softtimer_set(softtimer_handle_t timer, uint32_t time, uint32_t cnt, softti
 
     timer->time       = time;
     timer->cnt        = cnt;
+    timer->cnt_init   = cnt;
     timer->callback   = cb;
     timer->context    = ctx;
     timer->is_running = false;
@@ -54,7 +69,7 @@ void softtimer_stop(softtimer_handle_t timer)
 //启动定时器
 void softtimer_start(softtimer_handle_t timer)
 {
-    if(timer == NULL || timer->callback == NULL)
+    if(timer == NULL || timer->callback == NULL || timer->time == 0)
     {
         return;
     }
@@ -71,6 +86,29 @@ void softtimer_start(softtimer_handle_t timer)
 
     list_add_tail(&active_timers, &timer->node);
 
+    EXIT_CRITICAL();
+}
+
+void softtimer_restart(softtimer_handle_t timer)
+{
+    if (timer == NULL || timer->callback == NULL || timer->time == 0u)
+    {
+        return;
+    }
+
+    ENTER_CRITICAL();
+    {
+        if (timer->is_running)
+        {
+            list_del(&timer->node);
+        }
+
+        timer->cnt        = timer->cnt_init;
+        timer->timeout    = softtimer_get_tick() + timer->time;
+        timer->is_running = true;
+
+        list_add_tail(&active_timers, &timer->node);
+    }
     EXIT_CRITICAL();
 }
 
@@ -98,22 +136,32 @@ void softtimer_update(void)
 
             if(timer->is_periodic)
             {
-                ENTER_CRITICAL();
-                timer->timeout += timer->time;
-                EXIT_CRITICAL();
+                uint32_t missed = (current_tick - timer->timeout) / timer->time + 1u;  //计算错过的周期数
+                uint32_t burst  = (missed > EDA_TIMER_MAX_BURST) ? EDA_TIMER_MAX_BURST : missed;
+
+                timer->timeout += missed * timer->time;  //更新下一个超时时间
+
+                if (timer->callback)
+                {
+                    for (uint32_t i = 0; i < burst && timer->is_running; i++)
+                    {
+                        timer->callback(timer->context);
+                    }
+                }
+
+                continue;  //继续检查下一个定时器
             }
             else
             {
-                if(timer->cnt)
+                if(timer->cnt > 1u)
                 {
-                    ENTER_CRITICAL();
                     timer->cnt--;
                     timer->timeout += timer->time;
-                    EXIT_CRITICAL();
                 }
                 else 
                 {
                     softtimer_stop(timer);
+                    continue;
                 }
             }
 
