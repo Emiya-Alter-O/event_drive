@@ -17,13 +17,13 @@ static volatile bool pending = false;
 
 bool event_post(eda_signal_t sig, void *param)
 {
-    ENTER_CRITICAL();
+    uint32_t x = ENTER_CRITICAL();
 
     uint32_t next = (head + 1) & (EVENT_QUEUE_SIZE - 1u);
     if(next == tail)
     {
         drop_count++;
-        EXIT_CRITICAL();
+        EXIT_CRITICAL(x);
         return false;
     }
 
@@ -32,7 +32,7 @@ bool event_post(eda_signal_t sig, void *param)
 
     head = next;
     pending = true;
-    EXIT_CRITICAL();
+    EXIT_CRITICAL(x);
 
     return true;
 }
@@ -44,12 +44,12 @@ bool event_get(eda_event_t* event)
         return false;
     }
 
-    ENTER_CRITICAL();
+    uint32_t x = ENTER_CRITICAL();
 
     if(head == tail)
     {
         pending = false; 
-        EXIT_CRITICAL();
+        EXIT_CRITICAL(x);
         return false;
     }
 
@@ -63,7 +63,7 @@ bool event_get(eda_event_t* event)
         pending = false;
     }
 
-    EXIT_CRITICAL();
+    EXIT_CRITICAL(x);
     return true;
 }
 

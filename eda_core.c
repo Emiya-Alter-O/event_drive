@@ -82,6 +82,7 @@ void eda_step(void)
     cpu_window_update(softtimer_get_tick());
 
     softtimer_update();
+    eda_device_poll_all();
 
     while (budget > 0u && event_get(&event))
     {
@@ -98,8 +99,9 @@ void eda_step(void)
 
 void eda_init(void)
 {
-    softtimer_init(HAL_GetTick); //根据实际传入参数
+    // softtimer_init(HAL_GetTick); //根据实际传入参数
     eda_bus_init();
+    eda_device_registry_init(); 
 
     eda_cpu_init(EDA_CPU_WINDOW_TICKS);
 }

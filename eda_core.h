@@ -11,6 +11,7 @@
 #include "eda_fsm.h"
 #include "eda_bus.h"
 #include "eda_softtimer.h"
+#include "eda_device.h"
 
 void eda_idle(void);
 void eda_init(void);
