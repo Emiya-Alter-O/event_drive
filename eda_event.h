@@ -9,8 +9,21 @@
 extern "C" {
 #endif
 
-#define ENTER_CRITICAL() //__disable_irq()
-#define EXIT_CRITICAL() //__enable_irq()
+static inline uint32_t eda_crit_enter(void)
+{
+    uint32_t pm;
+    __asm volatile ("mrs %0, primask" : "=r" (pm) :: "memory");
+    __asm volatile ("cpsid i" ::: "memory");
+    return pm;
+}
+
+static inline void eda_crit_exit(uint32_t pm)
+{
+    __asm volatile ("msr primask, %0" :: "r" (pm) : "memory");
+}
+
+#define ENTER_CRITICAL()    eda_crit_enter()
+#define EXIT_CRITICAL(x)    eda_crit_exit(x)
 
 typedef enum
 {

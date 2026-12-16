@@ -55,7 +55,7 @@ void softtimer_stop(softtimer_handle_t timer)
         return;
     }
 
-    ENTER_CRITICAL();
+    uint32_t x = ENTER_CRITICAL();
 
     if(timer->is_running)
     {
@@ -63,7 +63,7 @@ void softtimer_stop(softtimer_handle_t timer)
         timer->is_running = false;
     }
 
-    EXIT_CRITICAL();
+    EXIT_CRITICAL(x);
 }
 
 //启动定时器
@@ -74,7 +74,7 @@ void softtimer_start(softtimer_handle_t timer)
         return;
     }
 
-    ENTER_CRITICAL();
+    uint32_t x = ENTER_CRITICAL();
 
     if(timer->is_running)
     {
@@ -86,7 +86,7 @@ void softtimer_start(softtimer_handle_t timer)
 
     list_add_tail(&active_timers, &timer->node);
 
-    EXIT_CRITICAL();
+    EXIT_CRITICAL(x);
 }
 
 void softtimer_restart(softtimer_handle_t timer)
@@ -96,7 +96,7 @@ void softtimer_restart(softtimer_handle_t timer)
         return;
     }
 
-    ENTER_CRITICAL();
+    uint32_t x = ENTER_CRITICAL();
     {
         if (timer->is_running)
         {
@@ -109,7 +109,7 @@ void softtimer_restart(softtimer_handle_t timer)
 
         list_add_tail(&active_timers, &timer->node);
     }
-    EXIT_CRITICAL();
+    EXIT_CRITICAL(x);
 }
 
 static inline bool timer_expired(uint32_t now, uint32_t deadline)
